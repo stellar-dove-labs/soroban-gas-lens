@@ -41,4 +41,41 @@ describe("CLI argument parsing and execution", () => {
   it("rejects invalid format values", () => {
     assert.throws(() => parseCliArgs(["limits", "--format", "xml"]), /Invalid --format/);
   });
+
+  it("rejects unrelated or malformed JSON reports in diff command with actionable diagnostics", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gas-lens-diff-"));
+    const validReport = {
+      kind: "wasm-analysis",
+      generatedAt: "2026-01-01T00:00:00.000Z",
+      maxWasmBytes: 65_536,
+      contracts: [],
+      summary: { totalContracts: 0, totalSizeBytes: 0, overBudgetCount: 0, passed: true },
+    };
+    const validPath = path.join(dir, "valid.json");
+    const wrongKindPath = path.join(dir, "wrong-kind.json");
+    const missingContractsPath = path.join(dir, "missing-contracts.json");
+    const badJsonPath = path.join(dir, "bad.json");
+
+    fs.writeFileSync(validPath, JSON.stringify(validReport), "utf8");
+    fs.writeFileSync(wrongKindPath, JSON.stringify({ kind: "snapshot-analysis", contracts: [] }), "utf8");
+    fs.writeFileSync(missingContractsPath, JSON.stringify({ kind: "wasm-analysis", contracts: "not-array" }), "utf8");
+    fs.writeFileSync(badJsonPath, "{not valid json", "utf8");
+
+    try {
+      await assert.rejects(
+        () => runCli(["diff", wrongKindPath, validPath]),
+        /expected report\.kind === "wasm-analysis"/
+      );
+      await assert.rejects(
+        () => runCli(["diff", validPath, missingContractsPath]),
+        /expected report\.contracts to be an array/
+      );
+      await assert.rejects(
+        () => runCli(["diff", badJsonPath, validPath]),
+        /Invalid JSON in baseline report/
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
