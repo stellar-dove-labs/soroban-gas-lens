@@ -225,7 +225,7 @@ export function formatRpcHealth(
   ];
   if (fees) {
     rows.push(
-      ["Soroban Fee (median)", `${fees.sorobanInclusionFee.median} stroops`],
+      ["Soroban Fee (p50)", `${fees.sorobanInclusionFee.p50} stroops`],
       ["Soroban Fee (p90)", `${fees.sorobanInclusionFee.p90} stroops`]
     );
   }

@@ -130,13 +130,13 @@ export interface RpcFeeStatsResult {
   latestLedger: number;
   sorobanInclusionFee: {
     min: string;
-    median: string;
+    p50: string;
     p90: string;
     max: string;
   };
   inclusionFee: {
     min: string;
-    median: string;
+    p50: string;
     p90: string;
     max: string;
   };
