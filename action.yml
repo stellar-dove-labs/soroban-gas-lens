@@ -1,0 +1,90 @@
+name: "Soroban Gas Lens"
+description: "Profile Soroban WASM binaries, ledger footprints, and resource regressions on Pull Requests"
+author: "Stellar Dove Labs"
+
+branding:
+  icon: "activity"
+  color: "purple"
+
+inputs:
+  wasm-dir:
+    description: "Directory containing compiled Soroban .wasm contract binaries"
+    required: true
+    default: "target/wasm32v1-none/release"
+  baseline-report:
+    description: "Optional path to a baseline JSON report for regression diffing"
+    required: false
+    default: ""
+  output-json:
+    description: "Path to write the generated JSON profiling report"
+    required: false
+    default: "soroban-gas-report.json"
+  output-markdown:
+    description: "Path to write the generated Markdown summary report"
+    required: false
+    default: "soroban-gas-report.md"
+  max-wasm-bytes:
+    description: "Maximum allowed WASM size in bytes per contract (Soroban hard limit is 65536)"
+    required: false
+    default: "65536"
+  max-regression-pct:
+    description: "Maximum allowed positive percentage increase when diffing against baseline"
+    required: false
+    default: "10"
+  fail-on-regression:
+    description: "Fail the workflow step if any resource budget or regression threshold is exceeded"
+    required: false
+    default: "true"
+
+outputs:
+  report-json:
+    description: "Path to the generated JSON report"
+    value: ${{ inputs.output-json }}
+  report-markdown:
+    description: "Path to the generated Markdown report"
+    value: ${{ inputs.output-markdown }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Build Soroban Gas Lens CLI
+      shell: bash
+      run: |
+        cd "${{ github.action_path }}"
+        npm ci
+        npm run build
+
+    - name: Run Soroban WASM analysis
+      shell: bash
+      run: |
+        node "${{ github.action_path }}/dist/src/cli.js" analyze-wasm "${{ inputs.wasm-dir }}" \
+          --max-wasm-bytes "${{ inputs.max-wasm-bytes }}" \
+          --format json \
+          --out "${{ inputs.output-json }}"
+
+        node "${{ github.action_path }}/dist/src/cli.js" analyze-wasm "${{ inputs.wasm-dir }}" \
+          --max-wasm-bytes "${{ inputs.max-wasm-bytes }}" \
+          --format markdown \
+          --out "${{ inputs.output-markdown }}"
+
+        cat "${{ inputs.output-markdown }}" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Compare against baseline report (if provided)
+      if: inputs.baseline-report != ''
+      shell: bash
+      run: |
+        FAIL_FLAG=""
+        if [ "${{ inputs.fail-on-regression }}" = "true" ]; then
+          FAIL_FLAG="--fail-on-regression"
+        fi
+        node "${{ github.action_path }}/dist/src/cli.js" diff \
+          "${{ inputs.baseline-report }}" \
+          "${{ inputs.output-json }}" \
+          --max-regression-pct "${{ inputs.max-regression-pct }}" \
+          --format markdown \
+          $FAIL_FLAG >> "$GITHUB_STEP_SUMMARY"
