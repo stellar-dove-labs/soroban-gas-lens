@@ -1,0 +1,39 @@
+name: Feature / Wave Task
+description: Propose a well-scoped CLI feature, Soroban profiler enhancement, or Drips Wave sprint task
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Context & Goal
+      description: What developer problem does this solve for Soroban smart contract builders?
+    validations:
+      required: true
+  - type: dropdown
+    id: complexity
+    attributes:
+      label: Estimated Wave Complexity
+      options:
+        - Trivial (100 pts)
+        - Medium (150 pts)
+        - High (200 pts)
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Technical Scope & Affected Modules
+      description: Specify affected files under src/, action.yml, tests/, or docs/.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      value: |
+        - [ ] Implemented in strict TypeScript with zero `any` leaks
+        - [ ] Unit/integration tests cover happy paths and malformed/edge inputs
+        - [ ] `npm run typecheck`, `npm run build`, and `npm test` pass
+    validations:
+      required: true

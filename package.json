@@ -1,0 +1,52 @@
+{
+  "name": "@stellar-dove-labs/soroban-gas-lens",
+  "version": "0.1.0",
+  "description": "Soroban smart contract WASM, CPU/memory, ledger footprint, and XLM fee profiler CLI & GitHub Action for Stellar",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "bin": {
+    "soroban-gas-lens": "./dist/src/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "wasm",
+    "profiler",
+    "gas",
+    "smart-contracts",
+    "cli",
+    "github-action"
+  ],
+  "author": "Stellar Dove Labs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stellar-dove-labs/soroban-gas-lens.git"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

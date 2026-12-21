@@ -1,0 +1,26 @@
+name: Bug Report
+description: Report a bug, parser crash, or unexpected CLI/Action behavior
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction Steps / Input Sample
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      value: |
+        - [ ] Regression test added that reproduces the bug and passes after fix
+        - [ ] `npm run typecheck`, `npm run build`, and `npm test` pass
+    validations:
+      required: true
