@@ -1,8 +1,8 @@
-# Curated 63-Issue Roadmap for Drips Wave (Stellar Wave Program)
+# Engineering Roadmap — `soroban-gas-lens`
 
-This backlog contains **63 distinct, well-scoped engineering issues** for `stellar-dove-labs/soroban-gas-lens` across 8 tracks (21 Trivial / 31 Medium / 11 High).
+This document tracks the multi-milestone engineering roadmap for `stellar-dove-labs/soroban-gas-lens` across 8 tracks (28 Trivial / 25 Medium / 10 High).
 
-> **Maintainer Tip for Drips Wave:** Publish this backlog on GitHub to showcase a real multi-month developer tooling roadmap, leave all issues **unassigned**, and tag **10–15 non-conflicting issues per monthly Wave sprint** via **Maintainers → Issues**.
+> **Contributing via Stellar Wave:** Open tasks from this roadmap are tracked in the [GitHub Issues](https://github.com/stellar-dove-labs/soroban-gas-lens/issues) tab and scheduled across monthly Drips Wave sprints. Please apply and wait to be assigned before opening a pull request.
 
 ---
 
