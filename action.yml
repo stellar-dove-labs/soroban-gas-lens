@@ -54,37 +54,51 @@ runs:
 
     - name: Build Soroban Gas Lens CLI
       shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
       run: |
-        cd "${{ github.action_path }}"
+        cd "$ACTION_PATH"
         npm ci
         npm run build
 
     - name: Run Soroban WASM analysis
       shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_WASM_DIR: ${{ inputs.wasm-dir }}
+        INPUT_MAX_WASM_BYTES: ${{ inputs.max-wasm-bytes }}
+        INPUT_OUTPUT_JSON: ${{ inputs.output-json }}
+        INPUT_OUTPUT_MARKDOWN: ${{ inputs.output-markdown }}
       run: |
-        node "${{ github.action_path }}/dist/src/cli.js" analyze-wasm "${{ inputs.wasm-dir }}" \
-          --max-wasm-bytes "${{ inputs.max-wasm-bytes }}" \
+        node "$ACTION_PATH/dist/src/cli.js" analyze-wasm "$INPUT_WASM_DIR" \
+          --max-wasm-bytes "$INPUT_MAX_WASM_BYTES" \
           --format json \
-          --out "${{ inputs.output-json }}"
+          --out "$INPUT_OUTPUT_JSON"
 
-        node "${{ github.action_path }}/dist/src/cli.js" analyze-wasm "${{ inputs.wasm-dir }}" \
-          --max-wasm-bytes "${{ inputs.max-wasm-bytes }}" \
+        node "$ACTION_PATH/dist/src/cli.js" analyze-wasm "$INPUT_WASM_DIR" \
+          --max-wasm-bytes "$INPUT_MAX_WASM_BYTES" \
           --format markdown \
-          --out "${{ inputs.output-markdown }}"
+          --out "$INPUT_OUTPUT_MARKDOWN"
 
-        cat "${{ inputs.output-markdown }}" >> "$GITHUB_STEP_SUMMARY"
+        cat "$INPUT_OUTPUT_MARKDOWN" >> "$GITHUB_STEP_SUMMARY"
 
     - name: Compare against baseline report (if provided)
       if: inputs.baseline-report != ''
       shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_BASELINE_REPORT: ${{ inputs.baseline-report }}
+        INPUT_OUTPUT_JSON: ${{ inputs.output-json }}
+        INPUT_MAX_REGRESSION_PCT: ${{ inputs.max-regression-pct }}
+        INPUT_FAIL_ON_REGRESSION: ${{ inputs.fail-on-regression }}
       run: |
-        FAIL_FLAG=""
-        if [ "${{ inputs.fail-on-regression }}" = "true" ]; then
-          FAIL_FLAG="--fail-on-regression"
+        DIFF_ARGS=(
+          "$INPUT_BASELINE_REPORT"
+          "$INPUT_OUTPUT_JSON"
+          --max-regression-pct "$INPUT_MAX_REGRESSION_PCT"
+          --format markdown
+        )
+        if [ "$INPUT_FAIL_ON_REGRESSION" = "true" ]; then
+          DIFF_ARGS+=(--fail-on-regression)
         fi
-        node "${{ github.action_path }}/dist/src/cli.js" diff \
-          "${{ inputs.baseline-report }}" \
-          "${{ inputs.output-json }}" \
-          --max-regression-pct "${{ inputs.max-regression-pct }}" \
-          --format markdown \
-          $FAIL_FLAG >> "$GITHUB_STEP_SUMMARY"
+        node "$ACTION_PATH/dist/src/cli.js" diff "${DIFF_ARGS[@]}" >> "$GITHUB_STEP_SUMMARY"
