@@ -53,6 +53,8 @@ node dist/src/cli.js simulate "<BASE64_TX_XDR>" --rpc-url https://soroban-testne
 node dist/src/cli.js limits
 ```
 
+See the [CLI reference](docs/CLI_REFERENCE.md) for every command, flag, default value, and exit code.
+
 ---
 
 ## Use as a GitHub Action
